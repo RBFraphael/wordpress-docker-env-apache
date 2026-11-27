@@ -25,7 +25,10 @@ services:
       - wpnet
 
   wordpress:
-    image: wordpress:php8.5-apache
+    build:
+      context: ./php
+      target: wordpress
+    image: ${SERVICE_NAME}-wordpress:php8.5-apache
     restart: unless-stopped
     user: "1000:1000"
     ports:
@@ -47,7 +50,10 @@ services:
       - wpnet
 
   cli:
-    image: wordpress:cli-php8.5
+    build:
+      context: ./php
+      target: cli
+    image: ${SERVICE_NAME}-cli:php8.5
     restart: unless-stopped
     user: "1000:1000"
     command: tail -f /dev/null # Keeps the container alive for "docker compose exec cli wp ..."

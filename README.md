@@ -4,8 +4,9 @@ A lightweight and reusable Docker environment for WordPress development and prod
 
 ## Features
 
-* WordPress with PHP 8.5 and Apache (`wordpress:php8.5-apache`), serving directly on port 80
-* WP-CLI service running on PHP 8.5 (`wordpress:cli-php8.5`) and a helper script
+* WordPress with PHP 8.5 and Apache (built from `wordpress:php8.5-apache`), serving directly on port 80
+* WP-CLI service running on PHP 8.5 (built from `wordpress:cli-php8.5`) and a helper script
+* Custom images with extra PHP extensions (`pdo_mysql`) defined in `php/Dockerfile`
 * MySQL
 * Docker Compose based
 * Custom PHP settings (memory limit, upload limits, OPcache) in a single `php/config.ini` file
@@ -77,6 +78,14 @@ OPcache is built into PHP 8.5, so it does not need to be installed or enabled se
 
 ```bash
 docker compose restart wordpress cli
+```
+
+### Extra PHP extensions
+
+The official WordPress image ships with `mysqli`, but not with `pdo_mysql`, which some plugins require. For that reason the `wordpress` and `cli` services are built from `php/Dockerfile`, which extends the official images and installs the missing extensions. To add another extension, add it to the `docker-php-ext-install` line of **both** targets (`wordpress` and `cli`), then rebuild:
+
+```bash
+docker compose up -d --build
 ```
 
 ---
@@ -169,6 +178,7 @@ WORDPRESS_DISABLE_CRON=false
 │   ├── data/
 │   └── init/
 ├── php/
+│   ├── Dockerfile
 │   └── config.ini
 ├── www/
 ├── docker-compose.yaml
